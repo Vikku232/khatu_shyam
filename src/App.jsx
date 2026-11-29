@@ -4,21 +4,33 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import CuratedProjects from './components/CuratedProjects';
-import TechnicalSkills from './components/TechnicalSkills';
-import Experience from './components/Experience';
-import EducationCertifications from './components/EducationCertifications';
 import AboutMe from './components/AboutMe';
+import SevaDaan from './components/SevaDaan';
+import BlogPage from './components/BlogPage';
 import ContactFooter from './components/ContactFooter';
-import ProjectModal from './components/ProjectModal';
+import MediaModal from './components/MediaModal';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedMedia, setSelectedMedia] = useState(null);
+  const [currentPage, setCurrentPage] = useState(() =>
+    window.location.hash === '#blog' ? 'blog' : 'home'
+  );
 
   useEffect(() => {
-    // Luxurious momentum-based smooth scroll using Lenis
+    const handleHashChange = () => {
+      if (window.location.hash === '#blog') {
+        setCurrentPage('blog');
+      } else {
+        setCurrentPage('home');
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  useEffect(() => {
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -28,8 +40,6 @@ export default function App() {
     });
 
     window.lenis = lenis;
-
-    // Synchronize Lenis with GSAP ScrollTrigger
     lenis.on('scroll', ScrollTrigger.update);
 
     const updateRaf = (time) => {
@@ -44,9 +54,34 @@ export default function App() {
       lenis.destroy();
       delete window.lenis;
     };
-  }, []);
+  }, [currentPage]);
+
+  const handleOpenBlog = () => {
+    setCurrentPage('blog');
+    if (window.location.hash !== '#blog') {
+      window.history.pushState(null, '', '#blog');
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const handleBackHome = () => {
+    setCurrentPage('home');
+    if (window.location.hash === '#blog') {
+      window.history.pushState(null, '', window.location.pathname);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
 
   const handleOpenContact = () => {
+    if (currentPage !== 'home') {
+      setCurrentPage('home');
+      window.history.pushState(null, '', '#contact');
+      setTimeout(() => {
+        document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+      return;
+    }
+
     if (window.lenis) {
       window.lenis.scrollTo('#contact');
     } else {
@@ -55,39 +90,36 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#0A0A0C] text-white selection:bg-[#7A1926] selection:text-white overflow-x-hidden font-sans">
-      {/* Floating Navbar */}
-      <Navbar onOpenContact={handleOpenContact} />
+    <div className="relative min-h-screen bg-[#0A0507] text-white selection:bg-[#7A1926] selection:text-white overflow-x-hidden font-sans">
+      {currentPage === 'blog' ? (
+        <BlogPage onBack={handleBackHome} onSelectMedia={setSelectedMedia} />
+      ) : (
+        <>
+          {/* English Navigation Header */}
+          <Navbar onOpenContact={handleOpenContact} onOpenBlog={handleOpenBlog} />
 
-      {/* Main Content Layout */}
-      <main className="w-full flex flex-col">
-        {/* 1. Hero Section with 3D Three.js Silhouette Head */}
-        <Hero />
+          {/* Main Home Page Layout */}
+          <main className="w-full flex flex-col">
+            {/* 1. Hero Section */}
+            <Hero onOpenBlog={handleOpenBlog} />
 
-        {/* 2. Intro / Biography Section with Real User Portrait */}
-        <AboutMe />
+            {/* 2. About Section (Sheesh Ke Dani Story) */}
+            <AboutMe />
 
-        {/* 3. Professional Experience (Accutai & Cognifyz Technologies) */}
-        <Experience />
+            {/* 3. Baba Seva & Donation QR Section */}
+            <SevaDaan />
 
-        {/* 4. Technical Skills Arsenal (Java, Spring Boot, React, SQL, Tools) */}
-        <TechnicalSkills />
+            {/* 4. Contact & Connect With Us Footer */}
+            <ContactFooter onOpenBlog={handleOpenBlog} />
+          </main>
+        </>
+      )}
 
-        {/* 5. Curated Projects Section (School Admission Portal, AI Email Assistant & ConnectSphere) */}
-        <CuratedProjects onSelectProject={setSelectedProject} />
-
-        {/* 6. Education & Certifications (GMIT B.Tech, Ardent Computech, Euphoria Genx) */}
-        <EducationCertifications />
-
-        {/* 7. Real Contact & Interactive Footer */}
-        <ContactFooter />
-      </main>
-
-      {/* Interactive Case Study Lightbox / Modal */}
-      {selectedProject && (
-        <ProjectModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
+      {/* Interactive Image & Video Lightbox Modal */}
+      {selectedMedia && (
+        <MediaModal
+          item={selectedMedia}
+          onClose={() => setSelectedMedia(null)}
         />
       )}
     </div>

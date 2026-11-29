@@ -1,18 +1,32 @@
 import React, { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, Check, Send, ArrowUp, MapPin, ShieldCheck, Clock, Loader2, AlertCircle } from 'lucide-react';
+import {
+  Phone,
+  Mail,
+  MapPin,
+  Clock,
+  ArrowUp,
+  HeartHandshake,
+  Send,
+  Check,
+  MessageCircle,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { playHoverSound, playClickSound } from '../utils/sound';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function ContactFooter() {
+const TEMPLE_EMAIL = 'shyammandirbgarden@gmail.com';
+
+export default function ContactFooter({ onOpenBlog }) {
   const [time, setTime] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [messageSent, setMessageSent] = useState(false);
   const [submitError, setSubmitError] = useState(false);
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [formData, setFormData] = useState({ name: '', phone: '', message: '' });
   const sectionRef = useRef(null);
   const formRef = useRef(null);
 
@@ -20,7 +34,7 @@ export default function ContactFooter() {
     const updateTime = () => {
       const now = new Date();
       setTime(
-        now.toLocaleTimeString('en-US', {
+        now.toLocaleTimeString('en-IN', {
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit',
@@ -55,17 +69,16 @@ export default function ContactFooter() {
     return () => ctx.revert();
   }, []);
 
-  // Real Direct-to-Email Transmission via FormSubmit
   const handleSubmit = async (e) => {
     e.preventDefault();
     playClickSound();
-    if (!formData.name || !formData.email || !formData.message) return;
+    if (!formData.name || !formData.phone || !formData.message) return;
 
     setIsSubmitting(true);
     setSubmitError(false);
 
     try {
-      const res = await fetch('https://formsubmit.co/ajax/vikashkrpandey563@gmail.com', {
+      const res = await fetch(`https://formsubmit.co/ajax/${TEMPLE_EMAIL}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -73,9 +86,9 @@ export default function ContactFooter() {
         },
         body: JSON.stringify({
           name: formData.name,
-          email: formData.email,
+          phone: formData.phone,
           message: formData.message,
-          _subject: `⚡ New Message from ${formData.name} via Portfolio`,
+          _subject: `🙏 New Message: ${formData.name} (Shri Khatu Shyam Mandir)`,
           _captcha: 'false',
           _template: 'table',
         }),
@@ -84,20 +97,22 @@ export default function ContactFooter() {
       if (res.ok) {
         setMessageSent(true);
         confetti({
-          particleCount: 100,
+          particleCount: 80,
           spread: 70,
           origin: { y: 0.7 },
-          colors: ['#5A121E', '#7A1926', '#000000', '#D8FF3E', '#ffffff'],
+          colors: ['#7A1926', '#E5A93C', '#FFD166', '#ffffff'],
         });
-        setFormData({ name: '', email: '', message: '' });
+        setFormData({ name: '', phone: '', message: '' });
         setTimeout(() => setMessageSent(false), 7000);
       } else {
         setSubmitError(true);
       }
-    } catch (err) {
-      const mailtoUrl = `mailto:vikashkrpandey563@gmail.com?subject=Portfolio Message from ${encodeURIComponent(
-        formData.name
-      )}&body=${encodeURIComponent(formData.message + '\n\nSender Email: ' + formData.email)}`;
+    } catch {
+      const mailtoUrl = `mailto:${TEMPLE_EMAIL}?subject=${encodeURIComponent(
+        `New Message - ${formData.name} (Shri Khatu Shyam Mandir)`
+      )}&body=${encodeURIComponent(
+        `Name: ${formData.name}\nPhone: ${formData.phone}\n\nMessage:\n${formData.message}`
+      )}`;
       window.location.href = mailtoUrl;
       setMessageSent(true);
     } finally {
@@ -114,96 +129,135 @@ export default function ContactFooter() {
     }
   };
 
-  const scrollToForm = () => {
+  const scrollToSection = (id) => {
     playClickSound();
-    if (window.lenis && formRef.current) {
-      window.lenis.scrollTo(formRef.current);
+    if (window.lenis) {
+      window.lenis.scrollTo(id);
     } else {
-      formRef.current?.scrollIntoView({ behavior: 'smooth' });
+      document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
     }
-    const nameInput = formRef.current?.querySelector('input');
-    if (nameInput) nameInput.focus();
   };
 
   return (
     <footer
       id="contact"
       ref={sectionRef}
-      className="relative w-full pt-14 md:pt-18 pb-8 px-4 md:px-12 bg-[#060709] text-white border-t border-white/10 overflow-hidden"
+      className="relative w-full pt-12 sm:pt-16 md:pt-22 pb-8 px-4 sm:px-6 md:px-12 bg-[#070305] text-white border-t border-[#E5A93C]/20 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto">
-        
-        {/* 1. Direct Transmission Form Block */}
-        <div className="contact-reveal grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-14">
-          
-          {/* Left Column (5 cols): Heading & Security Specs */}
+        {/* 1. Connect With Us + Contact Info & Message Form */}
+        <div className="contact-reveal grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-12 sm:mb-14">
+          {/* Left Column: Connect With Us & Contact Details */}
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div>
-              <h2 className="text-4xl md:text-6xl font-black font-display tracking-tight text-white leading-[0.95] mb-4">
-                GET IN
-                <br />
-                TOUCH.
-              </h2>
-              <p className="text-sm md:text-base text-neutral-400 font-sans leading-relaxed mb-6">
-                Have an engineering opportunity, backend role, or creative tech project in mind? Drop a message below and it will be delivered directly to my private inbox.
-              </p>
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#2B0A12] border border-[#E5A93C]/40 text-[#FFD166] text-[11px] sm:text-xs font-mono font-bold tracking-wider uppercase mb-4">
+                <MessageCircle size={14} />
+                <span>CONNECT WITH US</span>
+              </span>
 
-              {/* Status Badges */}
-              <div className="flex flex-col sm:flex-row gap-2.5 mb-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-neutral-200">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="font-semibold tracking-wide">OPEN TO NEW OPPORTUNITIES</span>
-                </div>
-              </div>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display tracking-tight text-white leading-tight uppercase mb-4">
+                CONTACT &amp;
+                <span className="block text-[#FFD166]">CONNECT WITH US</span>
+              </h2>
+
+              <p className="text-sm md:text-base text-neutral-300 font-hindi leading-relaxed mb-6">
+                श्री खाटू श्याम बाबा की सेवा, आगामी निशान यात्रा, भजन संध्या या दर्शन से जुड़ी किसी भी जानकारी के लिए हमारे साथ जुड़ें।
+              </p>
             </div>
 
-            {/* Direct Routing Specs */}
-            <div className="space-y-3 pt-6 border-t border-white/10 text-xs font-mono text-neutral-400">
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck size={14} className="text-[#E63950] shrink-0" />
-                <span className="text-white font-semibold">DIRECT-TO-INBOX ENCRYPTED ROUTING</span>
+            {/* Contact Details Cards */}
+            <div className="space-y-3 sm:space-y-3.5 pt-5 border-t border-white/10">
+              {/* Contact Number */}
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#140509] border border-[#E5A93C]/35 flex items-start gap-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#7A1926]/40 border border-[#E5A93C]/40 flex items-center justify-center text-[#FFD166] shrink-0">
+                  <Phone size={17} />
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-[11px] sm:text-xs font-mono text-[#F3B3BC] font-semibold uppercase">
+                    CONTACT NUMBER (PHONE / WHATSAPP)
+                  </span>
+                  <span className="block text-sm sm:text-lg font-mono font-bold text-white mt-0.5">
+                    +91 XXXXX XXXXX
+                  </span>
+                  <span className="block text-[11px] font-hindi text-neutral-400 mt-0.5">
+                    (कृपया अपना संपर्क नंबर बताएं, यहाँ तुरंत अपडेट कर दिया जाएगा)
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center gap-2.5">
-                <Clock size={14} className="text-neutral-400 shrink-0" />
-                <span>TYPICAL RESPONSE: WITHIN 24 HOURS</span>
+
+              {/* Temple Email */}
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#140509] border border-white/10 flex items-start gap-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#7A1926]/40 border border-[#E5A93C]/40 flex items-center justify-center text-[#FFD166] shrink-0">
+                  <Mail size={17} />
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-[11px] sm:text-xs font-mono text-[#F3B3BC] font-semibold uppercase">
+                    TEMPLE EMAIL
+                  </span>
+                  <a
+                    href={`mailto:${TEMPLE_EMAIL}`}
+                    onClick={playClickSound}
+                    className="block text-xs sm:text-base font-mono font-bold text-white hover:text-[#FFD166] transition-colors mt-0.5 break-all"
+                  >
+                    {TEMPLE_EMAIL}
+                  </a>
+                </div>
               </div>
-              <div className="flex items-center gap-2.5">
-                <MapPin size={14} className="text-neutral-400 shrink-0" />
-                <span>KOLKATA, WEST BENGAL, INDIA</span>
+
+              {/* Temple Address */}
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#140509] border border-white/10 flex items-start gap-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#7A1926]/40 border border-[#E5A93C]/40 flex items-center justify-center text-[#FFD166] shrink-0">
+                  <MapPin size={17} />
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-[11px] sm:text-xs font-mono text-[#F3B3BC] font-semibold uppercase">
+                    TEMPLE ADDRESS
+                  </span>
+                  <span className="block text-xs sm:text-base font-mono font-bold text-white mt-0.5">
+                    Botanical Garden, Howrah - 711103
+                  </span>
+                  <span className="block text-xs font-hindi text-neutral-400 mt-0.5">
+                    बॉटनिकल गार्डन, हावड़ा, पश्चिम बंगाल
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 text-[11px] sm:text-xs font-mono text-neutral-300 pt-1">
+                <Clock size={14} className="text-[#FFD166] shrink-0" />
+                <span>JAI SHRI SHYAM — DAILY DARSHAN &amp; SEVA</span>
               </div>
             </div>
           </div>
 
-          {/* Right Column (7 cols): Direct Transmission Message Form */}
+          {/* Right Column: Devotee Message Form */}
           <div
             ref={formRef}
-            className="lg:col-span-7 bg-[#0E0305]/80 backdrop-blur-xl rounded-2xl p-6 md:p-8 border border-[#4A1018]/50 shadow-2xl relative overflow-hidden"
+            className="lg:col-span-7 bg-[#120408]/90 backdrop-blur-xl rounded-2xl p-5 sm:p-6 md:p-8 border border-[#5A141E]/70 shadow-2xl relative overflow-hidden"
           >
-            <div className="flex items-center justify-between mb-1">
-              <h3 className="text-lg md:text-xl font-black font-display text-white">
-                SEND A DIRECT MESSAGE
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <h3 className="text-lg md:text-xl font-black font-display text-white uppercase">
+                SEND US A MESSAGE
               </h3>
-              <span className="text-[10px] font-mono tracking-widest text-[#F3B3BC] bg-[#1E060A] border border-[#5A141E]/60 px-2.5 py-0.5 rounded-full font-bold">
-                DIRECT TO GMAIL
+              <span className="text-[11px] font-mono text-[#FFD166] bg-[#22070E] border border-[#E5A93C]/40 px-3 py-0.5 rounded-full font-bold shrink-0">
+                JAI SHRI SHYAM
               </span>
             </div>
-            <p className="text-xs text-neutral-400 font-sans mb-5">
-              Enter your inquiry and your message will land straight in my inbox.
+            <p className="text-xs sm:text-sm text-neutral-300 font-hindi mb-5">
+              अपना नाम, मोबाइल नंबर और संदेश लिखकर हमारे साथ जुड़ें।
             </p>
 
             {messageSent ? (
-              <div className="p-6 bg-gradient-to-r from-[#180508] to-[#0A0A0C] border border-[#5A141E] rounded-xl flex flex-col gap-2 text-[#F3B3BC] font-mono text-sm animate-fadeIn">
+              <div className="p-6 bg-gradient-to-r from-[#1E060C] to-[#0D0406] border border-[#E5A93C]/50 rounded-xl flex flex-col gap-2 text-[#FFD166] font-hindi text-sm animate-fadeIn">
                 <div className="flex items-center gap-2 font-bold text-white text-base">
                   <Check size={22} className="text-emerald-400" />
-                  <span>Message Successfully Transmitted!</span>
+                  <span>जय श्री श्याम! आपका संदेश प्राप्त हुआ</span>
                 </div>
-                <p className="text-xs text-neutral-300 font-sans leading-relaxed">
-                  Your message has been delivered directly to Vikash's inbox. Thank you for reaching out—you will receive a response shortly.
+                <p className="text-xs sm:text-sm text-neutral-300 font-hindi leading-relaxed">
+                  आपका संदेश सीधे मंदिर के ईमेल (<span className="font-mono text-white">{TEMPLE_EMAIL}</span>) पर भेज दिया गया है। बाबा श्याम की कृपा सदैव आप पर बनी रहे।
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-3.5">
-                {/* Honeypot field for bot spam prevention */}
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <input type="text" name="_honey" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -211,35 +265,36 @@ export default function ContactFooter() {
                     type="text"
                     required
                     disabled={isSubmitting}
-                    placeholder="YOUR NAME"
+                    placeholder="आपका शुभ नाम"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 text-white placeholder-neutral-500 text-xs font-mono focus:bg-black focus:border-[#7A1926] focus:outline-none focus:ring-1 focus:ring-[#7A1926] transition-all"
+                    className="w-full px-4 py-3 rounded-xl border border-white/15 bg-white/5 text-white placeholder-neutral-400 text-sm font-hindi focus:bg-black focus:border-[#E5A93C] focus:outline-none focus:ring-1 focus:ring-[#E5A93C] transition-all"
                   />
                   <input
-                    type="email"
+                    type="tel"
                     required
                     disabled={isSubmitting}
-                    placeholder="YOUR EMAIL"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 text-white placeholder-neutral-500 text-xs font-mono focus:bg-black focus:border-[#7A1926] focus:outline-none focus:ring-1 focus:ring-[#7A1926] transition-all"
+                    placeholder="आपका मोबाइल नंबर"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="w-full px-4 py-3 rounded-xl border border-white/15 bg-white/5 text-white placeholder-neutral-400 text-sm font-hindi focus:bg-black focus:border-[#E5A93C] focus:outline-none focus:ring-1 focus:ring-[#E5A93C] transition-all"
                   />
                 </div>
+
                 <textarea
-                  rows={3}
+                  rows={4}
                   required
                   disabled={isSubmitting}
-                  placeholder="OPPORTUNITY DETAILS / PROJECT INQUIRY"
+                  placeholder="आपका संदेश (निशान यात्रा, बाबा की सेवा या दर्शन के संबंध में)"
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 text-white placeholder-neutral-500 text-xs font-mono focus:bg-black focus:border-[#7A1926] focus:outline-none focus:ring-1 focus:ring-[#7A1926] resize-none transition-all"
+                  className="w-full px-4 py-3 rounded-xl border border-white/15 bg-white/5 text-white placeholder-neutral-400 text-sm font-hindi focus:bg-black focus:border-[#E5A93C] focus:outline-none focus:ring-1 focus:ring-[#E5A93C] resize-none transition-all"
                 />
 
                 {submitError && (
-                  <div className="p-3 bg-red-950/40 border border-red-500/30 rounded-xl flex items-center gap-2 text-xs font-mono text-red-300">
+                  <div className="p-3 bg-red-950/40 border border-red-500/30 rounded-xl flex items-center gap-2 text-xs font-hindi text-red-200">
                     <AlertCircle size={15} className="text-red-400 shrink-0" />
-                    <span>Network delay. Please try again or reach out on LinkedIn.</span>
+                    <span>संदेश भेजने में नेटवर्क समस्या आई। कृपया पुनः प्रयास करें या सीधे {TEMPLE_EMAIL} पर मेल करें।</span>
                   </div>
                 )}
 
@@ -247,17 +302,17 @@ export default function ContactFooter() {
                   type="submit"
                   disabled={isSubmitting}
                   onMouseEnter={playHoverSound}
-                  className="px-6 py-3 bg-gradient-to-r from-[#5A121C] to-[#2B070D] hover:from-[#7A1926] hover:to-[#3D0A13] text-white text-xs font-bold font-mono tracking-wider rounded-xl transition-all flex items-center gap-2 shadow-[0_0_25px_rgba(122,25,38,0.35)] border border-[#7A1926]/60 cursor-pointer disabled:opacity-60"
+                  className="w-full sm:w-auto justify-center px-6 py-3.5 bg-gradient-to-r from-[#7A1926] to-[#420B14] hover:from-[#962031] hover:to-[#5A101B] text-white text-xs sm:text-sm font-bold font-mono tracking-wider rounded-xl transition-all inline-flex items-center gap-2 shadow-[0_0_25px_rgba(122,25,38,0.4)] border border-[#E5A93C]/50 cursor-pointer disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 size={14} className="animate-spin" />
-                      <span>TRANSMITTING DIRECTLY TO INBOX...</span>
+                      <Loader2 size={15} className="animate-spin" />
+                      <span>SENDING MESSAGE...</span>
                     </>
                   ) : (
                     <>
-                      <span>SEND DIRECT MESSAGE</span>
-                      <Send size={13} />
+                      <span>SEND MESSAGE</span>
+                      <Send size={15} />
                     </>
                   )}
                 </button>
@@ -266,202 +321,137 @@ export default function ContactFooter() {
           </div>
         </div>
 
-        {/* 2. Reference Footer Layout: Upper Row (Connect with me + Let's build something) */}
+        {/* 2. Footer Links & Seva Reminder Row */}
         <div className="contact-reveal border-t border-white/10 pt-10 pb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          {/* Left: CONNECT WITH ME & Big Email & Nav Links */}
           <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-mono tracking-widest text-neutral-400 uppercase">
-              CONNECT WITH ME
+            <span className="text-xs font-mono text-[#FFD166] font-bold uppercase tracking-wider">
+              CONNECT WITH US · BOTANICAL GARDEN, HOWRAH - 711103
             </span>
-            <a
-              href="mailto:vikashkrpandey563@gmail.com"
-              onMouseEnter={playHoverSound}
-              onClick={playClickSound}
-              className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-black font-display tracking-tight text-white hover:text-[#F3B3BC] transition-colors hover-underline-maroon break-all sm:break-normal"
-            >
-              vikashkrpandey563@gmail.com
-            </a>
-            {/* Quick Navigation Links */}
-            <div className="flex items-center gap-3 sm:gap-4 text-xs font-mono text-neutral-400 mt-2 flex-wrap">
-              <a href="#" className="hover:text-white transition-colors hover-underline-maroon py-0.5">Home</a>
+            <p className="text-xl sm:text-2xl md:text-3xl font-black font-display text-white uppercase">
+              SHRI KHATU SHYAM BABA DARBAR
+            </p>
+            <div className="flex items-center gap-3 sm:gap-4 text-xs font-mono text-neutral-300 mt-2 flex-wrap">
+              <button
+                type="button"
+                onClick={scrollToTop}
+                className="hover:text-[#FFD166] transition-colors cursor-pointer"
+              >
+                HOME
+              </button>
               <span>·</span>
-              <a href="#about" className="hover:text-white transition-colors hover-underline-maroon py-0.5">About</a>
+              <button
+                type="button"
+                onClick={() => scrollToSection('#about')}
+                className="hover:text-[#FFD166] transition-colors cursor-pointer"
+              >
+                ABOUT
+              </button>
               <span>·</span>
-              <a href="#experience" className="hover:text-white transition-colors hover-underline-maroon py-0.5">Experience</a>
+              <button
+                type="button"
+                onClick={() => scrollToSection('#seva')}
+                className="hover:text-[#FFD166] transition-colors cursor-pointer"
+              >
+                SEVA &amp; DONATION
+              </button>
               <span>·</span>
-              <a href="#skills" className="hover:text-white transition-colors hover-underline-maroon py-0.5">Skills</a>
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSound();
+                  if (onOpenBlog) onOpenBlog();
+                }}
+                className="hover:text-[#FFD166] transition-colors cursor-pointer"
+              >
+                BLOG
+              </button>
               <span>·</span>
-              <a href="#projects" className="hover:text-white transition-colors hover-underline-maroon py-0.5">Projects</a>
-              <span>·</span>
-              <a href="#contact" className="hover:text-white transition-colors hover-underline-maroon py-0.5">Contact</a>
+              <button
+                type="button"
+                onClick={() => scrollToSection('#contact')}
+                className="hover:text-[#FFD166] transition-colors cursor-pointer"
+              >
+                CONTACT
+              </button>
             </div>
           </div>
 
-          {/* Right: Let's build something & Get in Touch CTA */}
           <div className="flex flex-col items-start md:items-end gap-2 max-w-sm">
-            <h3 className="text-xl sm:text-2xl font-bold font-display text-white">
-              Let's build something
+            <h3 className="text-lg sm:text-xl font-bold font-display text-[#FFD166] uppercase">
+              CONTRIBUTE TO BABA SEVA
             </h3>
-            <p className="text-xs text-neutral-400 font-sans text-left md:text-right leading-relaxed mb-1">
-              Open for software engineering opportunities, freelance collaborations, and AI architectures.
+            <p className="text-xs sm:text-sm text-neutral-300 font-hindi text-left md:text-right leading-relaxed mb-1">
+              बाबा श्याम के श्रृंगार, प्रसाद व निशान यात्रा हेतु UPI QR द्वारा सेवा अर्पित करें।
             </p>
             <button
-              onClick={scrollToForm}
+              type="button"
+              onClick={() => scrollToSection('#seva')}
               onMouseEnter={playHoverSound}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-black font-mono text-xs font-bold hover:bg-neutral-200 transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] cursor-pointer"
+              className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FFD166] text-[#2B080E] font-mono text-xs font-black tracking-wider hover:bg-[#ffe094] transition-all shadow-[0_0_20px_rgba(255,209,102,0.25)] cursor-pointer"
             >
-              <span>GET IN TOUCH</span>
-              <ArrowUpRight size={14} />
+              <HeartHandshake size={15} />
+              <span>VIEW SEVA QR</span>
             </button>
           </div>
         </div>
 
-        {/* 3. Divider & Social Channels Row */}
-        <div className="border-t border-white/10 pt-6 pb-2 flex items-center justify-center gap-8 text-xs font-mono tracking-widest text-neutral-400">
-          <a
-            href="https://www.linkedin.com/in/vikash-kr-pandey-554a1631a/"
-            target="_blank"
-            rel="noopener noreferrer"
-            onMouseEnter={playHoverSound}
-            className="hover:text-white transition-colors hover-underline-maroon py-1"
-          >
-            LINKEDIN
-          </a>
-          <a
-            href="https://github.com/Vikku232"
-            target="_blank"
-            rel="noopener noreferrer"
-            onMouseEnter={playHoverSound}
-            className="hover:text-white transition-colors hover-underline-maroon py-1"
-          >
-            GITHUB
-          </a>
-        </div>
-
-        {/* 4. Giant 3D Chrome Name with Dark Maroon to Black Wave Background */}
-        <div className="contact-reveal relative w-full overflow-hidden flex flex-col items-center justify-center pt-8 sm:pt-14 pb-6 sm:pb-10 my-4 select-none">
-
-          {/* Dark Maroon to Black Wave Background */}
+        {/* 3. Giant Devotional Banner */}
+        <div className="contact-reveal relative w-full overflow-hidden flex flex-col items-center justify-center pt-6 sm:pt-12 pb-6 sm:pb-10 my-2 sm:my-4 select-none">
           <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
-            {/* Ambient Radial Dark Maroon Core Glow */}
             <div
-              className="absolute w-[95%] max-w-5xl h-[280px] rounded-full blur-[80px] opacity-75"
+              className="absolute w-[95%] max-w-5xl h-[200px] sm:h-[240px] rounded-full blur-[70px] sm:blur-[80px] opacity-70"
               style={{
                 background:
-                  'radial-gradient(ellipse at 50% 50%, rgba(138, 26, 42, 0.75) 0%, rgba(68, 12, 22, 0.5) 45%, rgba(12, 2, 4, 0.95) 75%, transparent 100%)',
+                  'radial-gradient(ellipse at 50% 50%, rgba(138, 26, 42, 0.75) 0%, rgba(68, 12, 22, 0.45) 45%, rgba(12, 2, 4, 0.95) 75%, transparent 100%)',
               }}
             />
-
-            {/* Fluid Dark Maroon Wave Silk Ribbon SVG */}
-            <svg
-              className="w-full h-full min-h-[260px] sm:min-h-[300px] object-cover opacity-85"
-              viewBox="0 0 1440 380"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              preserveAspectRatio="none"
-            >
-              <defs>
-                <linearGradient id="maroon-wave-grad-1" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#050102" stopOpacity="0" />
-                  <stop offset="25%" stopColor="#4A0E17" stopOpacity="0.75" />
-                  <stop offset="50%" stopColor="#9E1F30" stopOpacity="0.95" />
-                  <stop offset="75%" stopColor="#4A0E17" stopOpacity="0.75" />
-                  <stop offset="100%" stopColor="#050102" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="maroon-wave-grad-2" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#000000" stopOpacity="0" />
-                  <stop offset="35%" stopColor="#6B1421" stopOpacity="0.7" />
-                  <stop offset="65%" stopColor="#3B0A11" stopOpacity="0.8" />
-                  <stop offset="100%" stopColor="#000000" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-
-              {/* Broad Wave Ribbon */}
-              <path
-                d="M-100 270 C 280 110, 620 310, 960 150 C 1220 50, 1420 190, 1600 130"
-                stroke="url(#maroon-wave-grad-1)"
-                strokeWidth="70"
-                strokeLinecap="round"
-                className="blur-md"
-              />
-              {/* Luminous Neon Filament */}
-              <path
-                d="M-100 270 C 280 110, 620 310, 960 150 C 1220 50, 1420 190, 1600 130"
-                stroke="#FF5C75"
-                strokeWidth="2.5"
-                strokeOpacity="0.75"
-              />
-
-              {/* Secondary Cross-Ribbon Wave */}
-              <path
-                d="M-100 170 C 240 280, 720 70, 1080 250 C 1300 330, 1500 190, 1600 210"
-                stroke="url(#maroon-wave-grad-2)"
-                strokeWidth="90"
-                strokeLinecap="round"
-                className="blur-xl"
-              />
-              <path
-                d="M-100 170 C 240 280, 720 70, 1080 250 C 1300 330, 1500 190, 1600 210"
-                stroke="#E63950"
-                strokeWidth="1.5"
-                strokeOpacity="0.65"
-              />
-            </svg>
           </div>
 
-          {/* Fully Responsive Metallic Chrome 3D Typography: Pure HTML Text */}
           <div className="relative z-10 w-full px-2 sm:px-4 flex flex-col items-center justify-center">
-            <h1
-              className="text-[13vw] sm:text-[14vw] md:text-[13vw] lg:text-[11.5vw] xl:text-[9.5rem] 2xl:text-[11rem] font-black font-display tracking-tight leading-none uppercase select-none text-center m-0 p-0"
+            <h2
+              className="text-[10.5vw] sm:text-[9vw] md:text-[8vw] lg:text-[6.8rem] font-black font-display tracking-tight leading-none uppercase select-none text-center m-0 p-1 sm:p-2"
               style={{
-                fontFamily: '"Syne", "Outfit", sans-serif',
                 background:
-                  'linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 22%, #7E8B9F 46%, #2D3748 49%, #0F172A 51%, #FFFFFF 53%, #CBD5E1 68%, #64748B 85%, #1E293B 100%)',
+                  'linear-gradient(180deg, #FFFFFF 0%, #FFE6A3 35%, #E5A93C 65%, #8F5312 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
-                WebkitTextStroke: '1px rgba(255, 255, 255, 0.3)',
-                filter:
-                  'drop-shadow(0 20px 35px rgba(0, 0, 0, 0.95)) drop-shadow(0 2px 4px rgba(255, 255, 255, 0.35))',
-                letterSpacing: '-0.03em',
+                filter: 'drop-shadow(0 16px 32px rgba(0, 0, 0, 0.9))',
               }}
             >
-              VIKASH
-            </h1>
+              JAI SHRI SHYAM
+            </h2>
           </div>
 
-          {/* Subtitle Underneath Name - Fluid & Responsive on all mobile screens */}
-          <p className="relative z-10 text-[9px] sm:text-xs md:text-sm font-mono tracking-[0.14em] sm:tracking-[0.25em] text-neutral-400 uppercase mt-2 sm:mt-4 text-center px-4 max-w-full leading-relaxed">
-            VIKASH KUMAR PANDEY · JAVA SPRING BOOT & AI DEVELOPER
+          <p className="relative z-10 text-[10px] sm:text-sm font-mono tracking-widest text-neutral-300 mt-2 text-center px-2 sm:px-4 max-w-full uppercase leading-relaxed">
+            HAARE KA SAHARA — BABA SHYAM HAMARA · BOTANICAL GARDEN, HOWRAH - 711103
           </p>
         </div>
 
-        {/* 5. Bottom Metadata Bar & Clock */}
-        <div className="pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono text-neutral-400">
-          <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
-            <span className="text-white font-bold">VIKASH KUMAR PANDEY © 2026</span>
-            <span>//</span>
-            <span>JAVA BACKEND DEVELOPER</span>
+        {/* 4. Bottom Metadata Bar & Clock */}
+        <div className="pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] sm:text-xs font-mono text-neutral-400 text-center md:text-left">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-center">
+            <span className="text-white font-bold">SHRI KHATU SHYAM BABA DARBAR © 2026</span>
             <span className="hidden sm:inline">//</span>
-            <span className="hidden sm:inline">KOLKATA, INDIA</span>
+            <span>BOTANICAL GARDEN, HOWRAH - 711103</span>
           </div>
 
-          <div className="flex items-center gap-4 sm:gap-6">
-            <div className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full text-neutral-300 border border-white/10">
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
+            <div className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full text-neutral-300 border border-white/10 font-mono">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
               <span>LOCAL TIME: {time || '12:00:00 PM'}</span>
             </div>
 
             <button
+              type="button"
               onClick={scrollToTop}
               onMouseEnter={playHoverSound}
-              className="flex items-center gap-1.5 text-white hover:text-[#F3B3BC] font-bold tracking-wider transition-colors cursor-pointer hover-underline-maroon py-0.5"
+              className="flex items-center gap-1.5 text-white hover:text-[#FFD166] font-mono font-bold transition-colors cursor-pointer py-0.5"
             >
               <span>BACK TO TOP</span>
               <ArrowUp size={14} />
             </button>
           </div>
         </div>
-
       </div>
     </footer>
   );

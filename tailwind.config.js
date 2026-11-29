@@ -7,17 +7,19 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Space Grotesk"', 'Inter', 'sans-serif'],
-        display: ['"Syne"', '"Outfit"', 'sans-serif'],
+        sans: ['"Noto Sans Devanagari"', '"Space Grotesk"', 'Inter', 'sans-serif'],
+        display: ['"Syne"', '"Noto Sans Devanagari"', '"Outfit"', 'sans-serif'],
+        hindi: ['"Noto Sans Devanagari"', '"Tiro Devanagari Hindi"', 'sans-serif'],
+        serifHindi: ['"Tiro Devanagari Hindi"', '"Noto Sans Devanagari"', 'serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       colors: {
-        bgLight: '#F5F5F7',
-        bgDark: '#0D0E12',
-        cardDark: '#14161D',
+        bgLight: '#FBF7F0',
+        bgDark: '#0A0507',
+        cardDark: '#16080D',
         accentGold: '#E5A93C',
-        accentYellow: '#FFE600',
-        accentRed: '#FF334B',
+        accentYellow: '#FFD166',
+        accentRed: '#9E1F30',
       },
       animation: {
         'spin-slow': 'spin 20s linear infinite',

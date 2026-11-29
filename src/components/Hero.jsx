@@ -1,107 +1,50 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { MapPin, HeartHandshake, Sparkles, ArrowRight } from 'lucide-react';
+import { playClickSound, playHoverSound } from '../utils/sound';
 
-gsap.registerPlugin(ScrollTrigger);
-
-export default function Hero() {
+export default function Hero({ onOpenBlog }) {
   const containerRef = useRef(null);
-  const textLeftRef = useRef(null);
-  const textRightRef = useRef(null);
-  const stageRef = useRef(null);
-  const sideFaceRef = useRef(null);
-  const frontFaceRef = useRef(null);
+  const titleRef = useRef(null);
+  const frameRef = useRef(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // 1. Initial entrance animation on load
-      const enterTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-      enterTl
-        .fromTo(
-          textLeftRef.current,
-          { y: 70, opacity: 0 },
-          { y: 0, opacity: 1, duration: 1.1 }
-        )
-        .fromTo(
-          stageRef.current,
-          { scale: 0.88, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 1.2, ease: 'back.out(1.1)' },
-          '-=0.8'
-        );
-
-      // 2. PINNED ScrollTrigger:
-      // Smooth natural rotation that unpins effortlessly into AboutMe
-      const scrollTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: 'top top',
-          end: '+=650', // Smooth comfortable distance: rotates and glides directly into next section
-          pin: true,
-          scrub: 0.8,
-          anticipatePin: 1,
-        },
-      });
-
-      // Step 1: Side silhouette rotates away in 3D (0 to 0.45 of timeline)
-      scrollTl.to(
-        sideFaceRef.current,
-        {
-          rotateY: 65,
-          rotateX: -4,
-          x: 45,
-          opacity: 0,
-          scale: 0.95,
-          ease: 'power1.inOut',
-          duration: 0.45,
-        },
-        0
-      );
-
-      // Step 2: Front face rotates in to face directly forward (0.15 to 0.55 of timeline)
-      scrollTl.fromTo(
-        frontFaceRef.current,
-        {
-          rotateY: -65,
-          rotateX: 4,
-          x: -45,
-          opacity: 0,
-          scale: 0.95,
-        },
-        {
-          rotateY: 0,
-          rotateX: 0,
-          x: 0,
-          opacity: 1,
-          scale: 1,
-          ease: 'power1.inOut',
-          duration: 0.4,
-        },
-        0.15
+      tl.fromTo(
+        '.hero-reveal',
+        { y: 36, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, stagger: 0.12 }
+      ).fromTo(
+        frameRef.current,
+        { scale: 0.92, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 1.05, ease: 'back.out(1.1)' },
+        '-=0.7'
       );
     }, containerRef);
 
     return () => ctx.revert();
   }, []);
 
-  // Subtle 3D mouse parallax on the stage
   const handleMouseMove = (e) => {
-    const el = stageRef.current;
+    const el = frameRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const x = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
     const y = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
 
     gsap.to(el, {
-      rotateY: x * 8,
-      rotateX: -y * 6,
+      rotateY: x * 7,
+      rotateX: -y * 5,
       duration: 0.4,
       ease: 'power1.out',
     });
   };
 
   const handleMouseLeave = () => {
-    gsap.to(stageRef.current, {
+    if (!frameRef.current) return;
+    gsap.to(frameRef.current, {
       rotateY: 0,
       rotateX: 0,
       duration: 0.7,
@@ -109,75 +52,124 @@ export default function Hero() {
     });
   };
 
+  const scrollToSection = (id) => {
+    playClickSound();
+    if (window.lenis) {
+      window.lenis.scrollTo(id);
+    } else {
+      document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <section
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative h-screen w-full flex items-end justify-center overflow-hidden bg-[#F5F5F7] px-4 md:px-12 select-none"
+      className="relative min-h-[100dvh] w-full flex items-center justify-center overflow-hidden bg-[#FBF7F0] px-4 sm:px-6 md:px-12 pt-24 pb-12 sm:py-24"
       style={{
-        backgroundImage: 'radial-gradient(circle at 50% 45%, #FFFFFF 0%, #F0F0F3 100%)',
+        backgroundImage:
+          'radial-gradient(circle at 50% 35%, #FFFDF8 0%, #F7EFE2 55%, #EEDFC8 100%)',
       }}
     >
-      {/* Background Big Crisp Solid Black Typography: VIKASH */}
-      <div className="absolute inset-0 flex items-center justify-center w-full px-4 sm:px-8 z-0 pointer-events-none select-none">
-        <h1
-          ref={textLeftRef}
-          className="font-black text-black font-display leading-none select-none text-center whitespace-nowrap"
-          style={{
-            fontSize: 'clamp(70px, 15vw, 240px)',
-            letterSpacing: '-0.045em',
-          }}
+      {/* Subtle Sacred Background Watermark */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden opacity-[0.045]">
+        <span
+          className="font-black text-[#7A1926] font-display whitespace-nowrap uppercase"
+          style={{ fontSize: 'clamp(44px, 13vw, 220px)' }}
         >
-          VIKASH
-        </h1>
+          JAI SHRI SHYAM
+        </span>
       </div>
 
-      {/* Center 3D Silhouette Head Container - Anchored to bottom like reference video */}
+      {/* Soft Divine Golden Glow */}
       <div
-        ref={stageRef}
-        className="relative z-10 flex items-end justify-center w-full max-w-[620px] h-full max-h-[92vh] pb-0"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[540px] h-[300px] sm:h-[540px] rounded-full blur-[90px] sm:blur-[110px] pointer-events-none opacity-45"
         style={{
-          perspective: '1200px',
-          transformStyle: 'preserve-3d',
+          background: 'radial-gradient(circle, rgba(229,169,60,0.45) 0%, rgba(122,25,38,0.12) 60%, transparent 100%)',
         }}
-      >
-        {/* 1. Side Silhouette (Visible initially, looking up/side) */}
-        <div
-          ref={sideFaceRef}
-          className="absolute inset-x-0 bottom-0 flex items-end justify-center pointer-events-none"
-          style={{
-            transformStyle: 'preserve-3d',
-            backfaceVisibility: 'hidden',
-          }}
-        >
-          <img
-            src="/assets/hero_silhouette.png"
-            alt="Vikash Kumar Pandey - Profile Silhouette"
-            className="h-[76vh] max-h-[660px] w-auto object-contain object-bottom drop-shadow-[0_20px_40px_rgba(0,0,0,0.2)]"
-            style={{
-              filter: 'contrast(115%) brightness(95%) drop-shadow(0 25px 50px rgba(0,0,0,0.22))',
-            }}
-          />
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
+        {/* Left Devotional Title & Info */}
+        <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
+          <div className="hero-reveal inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-[#7A1926]/10 border border-[#7A1926]/25 text-[#7A1926] text-[10px] sm:text-xs font-mono font-bold tracking-wider uppercase mb-4 sm:mb-5 shadow-sm max-w-full">
+            <Sparkles size={14} className="text-[#B87D14] shrink-0" />
+            <span className="truncate sm:whitespace-normal">HAARE KA SAHARA — BABA SHYAM HAMARA</span>
+          </div>
+
+          <h1
+            ref={titleRef}
+            className="hero-reveal font-black font-display text-[#2B080E] leading-[1.04] tracking-tight uppercase mb-4 sm:mb-5"
+            style={{ fontSize: 'clamp(30px, 5.6vw, 76px)' }}
+          >
+            SHRI KHATU SHYAM
+            <span className="block text-[#7A1926]">BABA DARBAR</span>
+          </h1>
+
+          <p className="hero-reveal text-sm sm:text-lg text-[#4A2028] font-hindi leading-relaxed max-w-xl mb-5 sm:mb-6 font-medium px-1 sm:px-0">
+            शीश के दानी, कलियुग के अवतारी श्री श्याम बाबा के पावन चरणों में कोटि-कोटि नमन।
+            भक्ति, सेवा, निशान यात्रा और बाबा के दिव्य दर्शन का पावन संगम।
+          </p>
+
+          {/* Address Pill */}
+          <div className="hero-reveal inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl bg-white/85 backdrop-blur border border-[#E5A93C]/50 text-[#2B080E] text-[11px] sm:text-sm font-mono font-semibold shadow-sm mb-6 sm:mb-8 max-w-full">
+            <MapPin size={15} className="text-[#7A1926] shrink-0" />
+            <span>Address: Botanical Garden, Howrah - 711103</span>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="hero-reveal w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3">
+            <button
+              onClick={() => scrollToSection('#seva')}
+              onMouseEnter={playHoverSound}
+              className="w-full sm:w-auto justify-center px-6 py-3.5 rounded-full bg-gradient-to-r from-[#7A1926] to-[#4A0E17] hover:from-[#962031] hover:to-[#5E121D] text-white font-mono font-bold text-xs sm:text-sm tracking-wider shadow-[0_12px_30px_rgba(122,25,38,0.3)] border border-[#E5A93C]/50 inline-flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.03]"
+            >
+              <HeartHandshake size={17} className="text-[#FFD166]" />
+              <span>BABA SEVA &amp; DONATION</span>
+            </button>
+
+            <button
+              onClick={() => {
+                playClickSound();
+                if (onOpenBlog) onOpenBlog();
+              }}
+              onMouseEnter={playHoverSound}
+              className="w-full sm:w-auto justify-center px-6 py-3.5 rounded-full bg-white/90 hover:bg-white text-[#2B080E] font-mono font-bold text-xs sm:text-sm tracking-wider border border-[#7A1926]/25 hover:border-[#7A1926] shadow-sm inline-flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.03]"
+            >
+              <span>OPEN BLOG GALLERY</span>
+              <ArrowRight size={16} className="text-[#7A1926]" />
+            </button>
+          </div>
         </div>
 
-        {/* 2. Front Face Silhouette (Turns forward as user scrolls down!) */}
+        {/* Right Framed Khatu Shyam Baba Darshan Portrait */}
         <div
-          ref={frontFaceRef}
-          className="absolute inset-x-0 bottom-0 flex items-end justify-center pointer-events-none opacity-0"
-          style={{
-            transformStyle: 'preserve-3d',
-            backfaceVisibility: 'hidden',
-          }}
+          className="lg:col-span-5 flex justify-center mt-2 lg:mt-0"
+          style={{ perspective: '1200px' }}
         >
-          <img
-            src="/assets/hero_front_silhouette.png"
-            alt="Vikash Kumar Pandey - Front Facing Silhouette"
-            className="h-[76vh] max-h-[660px] w-auto object-contain object-bottom drop-shadow-[0_20px_40px_rgba(0,0,0,0.2)]"
-            style={{
-              filter: 'contrast(115%) brightness(95%) drop-shadow(0 25px 50px rgba(0,0,0,0.22))',
-            }}
-          />
+          <div
+            ref={frameRef}
+            className="relative w-full max-w-[290px] sm:max-w-[350px] lg:max-w-[380px] aspect-[3/4] rounded-[1.75rem] sm:rounded-[2rem] p-2.5 sm:p-3 bg-gradient-to-b from-[#E5A93C] via-[#7A1926] to-[#2B080E] shadow-[0_24px_60px_rgba(74,16,24,0.35)]"
+            style={{ transformStyle: 'preserve-3d' }}
+          >
+            <div className="relative w-full h-full rounded-[1.55rem] overflow-hidden bg-[#1A0509] border border-[#FFD166]/40">
+              <img
+                src="/assets/shyam-darshan-1.jpg"
+                alt="Shri Khatu Shyam Baba Darshan"
+                className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1A0407]/90 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute bottom-4 left-4 right-4 bg-[#140306]/85 backdrop-blur-md border border-[#E5A93C]/40 rounded-2xl px-4 py-3 text-center">
+                <span className="block text-xs sm:text-sm font-display font-extrabold tracking-wider text-[#FFD166]">
+                  JAI SHRI KHATU SHYAM BABA
+                </span>
+                <span className="block text-[11px] font-mono text-neutral-200 mt-0.5">
+                  Botanical Garden, Howrah - 711103
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
