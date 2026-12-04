@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, ArrowUpRight, User, HeartHandshake, BookOpen, PhoneCall } from 'lucide-react';
+import { Menu, X, ArrowUpRight, User, HeartHandshake, BookOpen, PhoneCall, Sun } from 'lucide-react';
 import { playClickSound, playHoverSound } from '../utils/sound';
 
 export default function Navbar({ onOpenContact, onOpenBlog }) {
@@ -38,7 +38,7 @@ export default function Navbar({ onOpenContact, onOpenBlog }) {
     setMobileMenuOpen(false);
 
     if (link.isBlog && onOpenBlog) {
-      onOpenBlog();
+      onOpenBlog(link.blogTab || 'images');
       return;
     }
 
@@ -52,7 +52,8 @@ export default function Navbar({ onOpenContact, onOpenBlog }) {
   const navLinks = [
     { label: 'ABOUT', href: '#about', icon: <User size={16} /> },
     { label: 'SEVA & DONATION', href: '#seva', icon: <HeartHandshake size={16} /> },
-    { label: 'BLOG', href: '#blog', icon: <BookOpen size={16} />, isBlog: true },
+    { label: 'RAVIVAR', href: '#blog', icon: <Sun size={16} />, isBlog: true, blogTab: 'ravivar' },
+    { label: 'BLOG', href: '#blog', icon: <BookOpen size={16} />, isBlog: true, blogTab: 'images' },
     { label: 'CONTACT', href: '#contact', icon: <PhoneCall size={16} /> },
   ];
 

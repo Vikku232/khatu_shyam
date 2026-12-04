@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import {
   ArrowLeft,
   Calendar,
@@ -8,10 +8,144 @@ import {
   Flag,
   Clock,
   Users,
+  Sun,
 } from 'lucide-react';
 import { playClickSound, playHoverSound } from '../utils/sound';
 
-const imageItems = [
+const ravivarItems = [
+  {
+    id: 'ravivar-baba-panditji',
+    type: 'image',
+    category: 'RAVIVAR DARSHAN',
+    title: 'Baba Khatu Shyam & Bhakt Pandit Ji — Ravivar Darshan',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-baba-panditji.jpg',
+    description:
+      'पिछले रविवार (29 नवंबर 2026) को बॉटनिकल गार्डन, हावड़ा मंदिर में बाबा खाटू श्याम एवं उनके अनन्य भक्त पंडित जी का पावन दर्शन।',
+  },
+  {
+    id: 'ravivar-temple-all',
+    type: 'image',
+    category: 'RAVIVAR DARSHAN',
+    title: 'Complete Temple Darshan — Baba Shyam, Maa Durga & Hanuman Ji',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-temple-all.jpg',
+    description:
+      'रविवारीय विशेष दरबार में एक साथ श्री खाटू श्याम बाबा, माँ दुर्गा और श्री हनुमान जी के दिव्य दर्शन।',
+  },
+  {
+    id: 'ravivar-shyam-1',
+    type: 'image',
+    category: 'RAVIVAR DARSHAN',
+    title: 'Baba Shyam Golden & Peach Vastra Shringar',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-shyam-1.jpg',
+    description:
+      'पीले, सफेद और केसरिया पुष्पों की माला व मोरछड़ी से सुशोभित बाबा खाटू श्याम का मनमोहक रविवारीय श्रृंगार।',
+  },
+  {
+    id: 'ravivar-jyot',
+    type: 'image',
+    category: 'RAVIVAR DARSHAN',
+    title: 'Baba Shyam Akhand Jyot & Havan Darshan',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-jyot.jpg',
+    description:
+      'रविवार को बाबा श्याम के सम्मुख प्रज्वलित पावन ज्योत एवं हवन पूजन का भक्तिमय दृश्य।',
+  },
+  {
+    id: 'ravivar-satsang-1',
+    type: 'image',
+    category: 'RAVIVAR SATSANG',
+    title: 'Sunday Kirtan & Satsang Gathering — Part 1',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-satsang-1.jpg',
+    description:
+      'रविवारीय संध्या को मंदिर प्रांगण में भजन-कीर्तन एवं कथा श्रवण करते हुए श्याम भक्त।',
+  },
+  {
+    id: 'ravivar-satsang-2',
+    type: 'image',
+    category: 'RAVIVAR SATSANG',
+    title: 'Sunday Kirtan & Satsang Gathering — Part 2',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-satsang-2.jpg',
+    description:
+      'बॉटनिकल गार्डन श्याम मंदिर में रविवार के पावन अवसर पर एकत्रित श्रद्धालुगण एवं सत्संग।',
+  },
+  {
+    id: 'ravivar-maa-durga',
+    type: 'image',
+    category: 'RAVIVAR DARSHAN',
+    title: 'Maa Durga Divine Pink & Gold Shringar',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-maa-durga.jpg',
+    description:
+      'रविवारीय दर्शन में लाल गुलाब व गेंदा पुष्पों से सुसज्जित माँ दुर्गा का अलौकिक स्वरूप।',
+  },
+  {
+    id: 'ravivar-durga-hanuman',
+    type: 'image',
+    category: 'RAVIVAR DARSHAN',
+    title: 'Maa Durga & Shri Hanuman Ji Darshan',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-durga-hanuman.jpg',
+    description:
+      'मंदिर दरबार में माँ दुर्गा और श्री हनुमान जी की एक साथ पावन झलक।',
+  },
+  {
+    id: 'ravivar-hanuman',
+    type: 'image',
+    category: 'RAVIVAR DARSHAN',
+    title: 'Shri Hanuman Ji Maharaj Shringar Darshan',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-hanuman.jpg',
+    description:
+      'रविवार को गुलाबी वस्त्र व सुंदर मुकुट से सुशोभित श्री हनुमान जी महाराज का दिव्य दर्शन।',
+  },
+  {
+    id: 'ravivar-shyam-2',
+    type: 'image',
+    category: 'RAVIVAR DARSHAN',
+    title: 'Baba Shyam Rose & Marigold Garland Shringar',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-shyam-2.jpg',
+    description:
+      'तुलसी, गेंदा और चमेली के हार व नीले घोड़े की झांकी के साथ बाबा श्याम का भव्य श्रृंगार।',
+  },
+  {
+    id: 'ravivar-shyam-3',
+    type: 'image',
+    category: 'RAVIVAR DARSHAN',
+    title: 'Baba Shyam Close-Up Divine Mukh Darshan',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-shyam-3.jpg',
+    description:
+      'लखदातार श्री खाटू श्याम बाबा का निकट से अलौकिक मुख दर्शन व पुष्प श्रृंगार।',
+  },
+  {
+    id: 'ravivar-shyam-4',
+    type: 'image',
+    category: 'RAVIVAR DARSHAN',
+    title: 'Baba Shyam Full Chhatra & Garland Darshan',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-shyam-4.jpg',
+    description:
+      'चांदी के छत्र और बहुरंगी फूलों की भव्य मालाओं में सुशोभित बाबा खाटू श्याम।',
+  },
+  {
+    id: 'ravivar-panditji',
+    type: 'image',
+    category: 'BHAKT PANDIT JI',
+    title: 'Bhakt Pandit Ji — Shri Khatu Shyam Mandir',
+    date: '29 November 2026 (Sunday)',
+    src: '/assets/ravivar-panditji.jpg',
+    description:
+      'बॉटनिकल गार्डन श्री खाटू श्याम मंदिर में बाबा की नित्य सेवा में समर्पित भक्त पंडित जी।',
+  },
+];
+
+const otherImageItems = [
   {
     id: 'nishan-yatra-rath',
     type: 'image',
@@ -73,6 +207,8 @@ const imageItems = [
       'मोरछड़ी, सुंदर मुकुट और सुगंधित फूलों की मालाओं से सुशोभित शीश के दानी बाबा श्याम का पावन स्वरूप।',
   },
 ];
+
+const allImageItems = [...ravivarItems, ...otherImageItems];
 
 const videoItems = [
   {
@@ -154,9 +290,7 @@ const videoItems = [
   },
 ];
 
-export default function BlogPage({ onBack, onSelectMedia }) {
-  const [activeTab, setActiveTab] = useState('images');
-
+export default function BlogPage({ activeTab = 'images', onChangeTab, onBack, onSelectMedia }) {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (window.lenis) {
@@ -166,8 +300,10 @@ export default function BlogPage({ onBack, onSelectMedia }) {
 
   const handleTabSwitch = (tab) => {
     playClickSound();
-    setActiveTab(tab);
+    if (onChangeTab) onChangeTab(tab);
   };
+
+  const displayedImages = activeTab === 'ravivar' ? ravivarItems : allImageItems;
 
   return (
     <div
@@ -177,7 +313,7 @@ export default function BlogPage({ onBack, onSelectMedia }) {
           'radial-gradient(ellipse at 50% 0%, rgba(102, 18, 32, 0.4) 0%, rgba(10, 5, 7, 1) 60%)',
       }}
     >
-      {/* Top Sticky Bar with Back Button + IMAGES / VIDEOS Switcher */}
+      {/* Top Sticky Bar with Back Button + RAVIVAR / IMAGES / VIDEOS Switcher */}
       <header className="sticky top-0 z-40 px-3.5 sm:px-8 md:px-12 py-3 sm:py-3.5 bg-[#120306]/95 backdrop-blur-xl border-b border-[#E5A93C]/25 shadow-lg">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center justify-between gap-3 w-full md:w-auto">
@@ -199,38 +335,52 @@ export default function BlogPage({ onBack, onSelectMedia }) {
                 SHYAM BLOG
               </span>
               <span className="block text-[9px] font-mono tracking-widest text-[#FFD166]">
-                GALLERY 2026
+                DARSHAN GALLERY
               </span>
             </div>
           </div>
 
-          {/* Top IMAGES / VIDEOS Switch Buttons */}
-          <div className="w-full md:w-auto grid grid-cols-2 md:flex items-center gap-1.5 p-1 rounded-full bg-[#1C060B] border border-[#E5A93C]/35 shadow-inner">
+          {/* Top RAVIVAR / IMAGES / VIDEOS Switch Buttons */}
+          <div className="w-full md:w-auto grid grid-cols-3 md:flex items-center gap-1 p-1 rounded-full bg-[#1C060B] border border-[#E5A93C]/35 shadow-inner">
+            <button
+              type="button"
+              onClick={() => handleTabSwitch('ravivar')}
+              onMouseEnter={playHoverSound}
+              className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-4 py-2 rounded-full text-[10px] sm:text-xs font-mono font-bold tracking-wider cursor-pointer transition-all ${
+                activeTab === 'ravivar'
+                  ? 'bg-gradient-to-r from-[#E5A93C] to-[#C8841E] text-[#1D0509] shadow-md'
+                  : 'text-neutral-200 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <Sun size={13} className="shrink-0" />
+              <span>RAVIVAR ({ravivarItems.length})</span>
+            </button>
+
             <button
               type="button"
               onClick={() => handleTabSwitch('images')}
               onMouseEnter={playHoverSound}
-              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 rounded-full text-[11px] sm:text-sm font-mono font-bold tracking-wider cursor-pointer transition-all ${
+              className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-4 py-2 rounded-full text-[10px] sm:text-xs font-mono font-bold tracking-wider cursor-pointer transition-all ${
                 activeTab === 'images'
                   ? 'bg-gradient-to-r from-[#E5A93C] to-[#C8841E] text-[#1D0509] shadow-md'
                   : 'text-neutral-200 hover:text-white hover:bg-white/10'
               }`}
             >
-              <ImageIcon size={14} />
-              <span>IMAGES ({imageItems.length})</span>
+              <ImageIcon size={13} className="shrink-0" />
+              <span>IMAGES ({allImageItems.length})</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleTabSwitch('videos')}
               onMouseEnter={playHoverSound}
-              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 rounded-full text-[11px] sm:text-sm font-mono font-bold tracking-wider cursor-pointer transition-all ${
+              className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-4 py-2 rounded-full text-[10px] sm:text-xs font-mono font-bold tracking-wider cursor-pointer transition-all ${
                 activeTab === 'videos'
                   ? 'bg-gradient-to-r from-[#E5A93C] to-[#C8841E] text-[#1D0509] shadow-md'
                   : 'text-neutral-200 hover:text-white hover:bg-white/10'
               }`}
             >
-              <Film size={14} />
+              <Film size={13} className="shrink-0" />
               <span>VIDEOS ({videoItems.length})</span>
             </button>
           </div>
@@ -240,18 +390,20 @@ export default function BlogPage({ onBack, onSelectMedia }) {
               KHATU SHYAM BABA BLOG
             </span>
             <span className="block text-[10px] font-mono tracking-widest text-[#FFD166]">
-              NISHAN YATRA 2026 GALLERY
+              RAVIVAR &amp; NISHAN YATRA 2026
             </span>
           </div>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-8 md:px-12 py-8 sm:py-12 space-y-8 sm:space-y-10">
-        {/* Page Heading & Nishan Yatra 2026 Summary */}
+        {/* Page Heading & Summary Card */}
         <section>
           <div className="mb-6 sm:mb-8">
             <span className="inline-block text-[11px] sm:text-xs font-mono font-bold tracking-widest text-[#FFD166] uppercase mb-2">
-              DARSHAN &amp; NISHAN YATRA 2026
+              {activeTab === 'ravivar'
+                ? 'SUNDAY DARSHAN & SATSANG'
+                : 'DARSHAN & NISHAN YATRA 2026'}
             </span>
             <h1
               className="text-2xl sm:text-4xl md:text-5xl font-black font-display tracking-tight uppercase leading-tight"
@@ -261,59 +413,90 @@ export default function BlogPage({ onBack, onSelectMedia }) {
                 WebkitTextFillColor: 'transparent',
               }}
             >
-              {activeTab === 'images' ? 'BLOG — IMAGE GALLERY' : 'BLOG — VIDEO GALLERY'}
+              {activeTab === 'ravivar'
+                ? 'BLOG — RAVIVAR SPECIAL'
+                : activeTab === 'images'
+                  ? 'BLOG — IMAGE GALLERY'
+                  : 'BLOG — VIDEO GALLERY'}
             </h1>
           </div>
 
-          {/* Nishan Yatra 2026 Details Card */}
-          <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#22070E] via-[#150408] to-[#0E0305] border border-[#E5A93C]/40 p-4 sm:p-7 md:p-8 shadow-xl">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#7A1926] text-[#FFD166] text-[10px] sm:text-xs font-mono font-bold border border-[#E5A93C]/40">
-                <Flag size={12} />
-                <span>NISHAN YATRA 2026</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-black/40 text-white text-[10px] sm:text-xs font-mono font-bold border border-[#E5A93C]/30">
-                <Calendar size={12} className="text-[#FFD166]" />
-                <span>22 NOV 2026 (SUNDAY)</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-black/40 text-neutral-200 text-[10px] sm:text-xs font-mono border border-white/10">
-                <Clock size={12} className="text-[#FFD166]" />
-                <span>8:00 AM</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-black/40 text-neutral-200 text-[10px] sm:text-xs font-mono border border-white/10">
-                <Users size={12} className="text-[#FFD166]" />
-                <span>SHYAM MANDIR SEVA SAMITI</span>
-              </span>
-            </div>
+          {activeTab === 'ravivar' ? (
+            <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#22070E] via-[#150408] to-[#0E0305] border border-[#E5A93C]/40 p-4 sm:p-7 md:p-8 shadow-xl">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#7A1926] text-[#FFD166] text-[10px] sm:text-xs font-mono font-bold border border-[#E5A93C]/40">
+                  <Sun size={12} />
+                  <span>RAVIVAR DARSHAN</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-black/40 text-white text-[10px] sm:text-xs font-mono font-bold border border-[#E5A93C]/30">
+                  <Calendar size={12} className="text-[#FFD166]" />
+                  <span>LAST SUNDAY — 29 NOV 2026</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-black/40 text-neutral-200 text-[10px] sm:text-xs font-mono border border-white/10">
+                  <Users size={12} className="text-[#FFD166]" />
+                  <span>BABA SHYAM &amp; BHAKT PANDIT JI</span>
+                </span>
+              </div>
 
-            <h2 className="text-lg sm:text-2xl font-black font-display text-white uppercase mb-1.5 sm:mb-2">
-              SHRI SHYAM DAS BABA NISHAN YATRA 2026
-            </h2>
-            <p className="text-xs sm:text-sm text-neutral-300 font-hindi leading-relaxed">
-              यात्रा मार्ग: राधा कृष्ण मठ, कॉलेज रोड से बॉटनिकल गार्डन मंदिर, हावड़ा - 711103 तक।
-            </p>
-          </div>
+              <h2 className="text-lg sm:text-2xl font-black font-display text-white uppercase mb-1.5 sm:mb-2">
+                LAST SUNDAY DARSHAN — SHRI KHATU SHYAM MANDIR
+              </h2>
+              <p className="text-xs sm:text-sm text-neutral-300 font-hindi leading-relaxed">
+                पिछले रविवार (29 नवंबर 2026) को बॉटनिकल गार्डन, हावड़ा - 711103 स्थित श्री खाटू श्याम मंदिर में बाबा श्याम, माँ दुर्गा, हनुमान जी, हवन-ज्योत, रविवारीय सत्संग एवं भक्त पंडित जी के पावन दर्शन।
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#22070E] via-[#150408] to-[#0E0305] border border-[#E5A93C]/40 p-4 sm:p-7 md:p-8 shadow-xl">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#7A1926] text-[#FFD166] text-[10px] sm:text-xs font-mono font-bold border border-[#E5A93C]/40">
+                  <Flag size={12} />
+                  <span>NISHAN YATRA 2026</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-black/40 text-white text-[10px] sm:text-xs font-mono font-bold border border-[#E5A93C]/30">
+                  <Calendar size={12} className="text-[#FFD166]" />
+                  <span>22 NOV 2026 (SUNDAY)</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-black/40 text-neutral-200 text-[10px] sm:text-xs font-mono border border-white/10">
+                  <Clock size={12} className="text-[#FFD166]" />
+                  <span>8:00 AM</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-black/40 text-neutral-200 text-[10px] sm:text-xs font-mono border border-white/10">
+                  <Users size={12} className="text-[#FFD166]" />
+                  <span>SHYAM MANDIR SEVA SAMITI</span>
+                </span>
+              </div>
+
+              <h2 className="text-lg sm:text-2xl font-black font-display text-white uppercase mb-1.5 sm:mb-2">
+                SHRI SHYAM DAS BABA NISHAN YATRA 2026
+              </h2>
+              <p className="text-xs sm:text-sm text-neutral-300 font-hindi leading-relaxed">
+                यात्रा मार्ग: राधा कृष्ण मठ, कॉलेज रोड से बॉटनिकल गार्डन मंदिर, हावड़ा - 711103 तक।
+              </p>
+            </div>
+          )}
         </section>
 
-        {/* IMAGES VIEW */}
-        {activeTab === 'images' && (
+        {/* RAVIVAR OR ALL IMAGES VIEW */}
+        {(activeTab === 'ravivar' || activeTab === 'images') && (
           <section className="pb-10">
             <div className="flex items-center gap-3 pb-4 mb-6 border-b border-[#E5A93C]/25">
               <div className="w-10 h-10 rounded-xl bg-[#7A1926]/40 border border-[#E5A93C]/50 flex items-center justify-center text-[#FFD166]">
-                <ImageIcon size={20} />
+                {activeTab === 'ravivar' ? <Sun size={20} /> : <ImageIcon size={20} />}
               </div>
               <div>
                 <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-white uppercase">
-                  ALL IMAGES
+                  {activeTab === 'ravivar' ? 'RAVIVAR DARSHAN PHOTOS' : 'ALL IMAGES'}
                 </h2>
                 <p className="text-xs font-mono text-[#F3B3BC]">
-                  DARSHAN, NISHAN YATRA 2026 &amp; SEVA SAMITI ({imageItems.length} PHOTOS)
+                  {activeTab === 'ravivar'
+                    ? `LAST SUNDAY (29 NOV 2026) TEMPLE DARSHAN (${ravivarItems.length} PHOTOS)`
+                    : `RAVIVAR, NISHAN YATRA 2026 & SEVA SAMITI (${allImageItems.length} PHOTOS)`}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {imageItems.map((item) => (
+              {displayedImages.map((item) => (
                 <article
                   key={item.id}
                   onClick={() => {

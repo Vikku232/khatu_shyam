@@ -14,13 +14,20 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const [selectedMedia, setSelectedMedia] = useState(null);
+  const [blogTab, setBlogTab] = useState(() =>
+    window.location.hash === '#ravivar' ? 'ravivar' : 'images'
+  );
   const [currentPage, setCurrentPage] = useState(() =>
-    window.location.hash === '#blog' ? 'blog' : 'home'
+    window.location.hash === '#blog' || window.location.hash === '#ravivar' ? 'blog' : 'home'
   );
 
   useEffect(() => {
     const handleHashChange = () => {
-      if (window.location.hash === '#blog') {
+      if (window.location.hash === '#ravivar') {
+        setBlogTab('ravivar');
+        setCurrentPage('blog');
+      } else if (window.location.hash === '#blog') {
+        setBlogTab('images');
         setCurrentPage('blog');
       } else {
         setCurrentPage('home');
@@ -56,17 +63,20 @@ export default function App() {
     };
   }, [currentPage]);
 
-  const handleOpenBlog = () => {
+  const handleOpenBlog = (tab = 'images') => {
+    const targetTab = tab === 'ravivar' || tab === 'videos' ? tab : 'images';
+    setBlogTab(targetTab);
     setCurrentPage('blog');
-    if (window.location.hash !== '#blog') {
-      window.history.pushState(null, '', '#blog');
+    const targetHash = targetTab === 'ravivar' ? '#ravivar' : '#blog';
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash);
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleBackHome = () => {
     setCurrentPage('home');
-    if (window.location.hash === '#blog') {
+    if (window.location.hash === '#blog' || window.location.hash === '#ravivar') {
       window.history.pushState(null, '', window.location.pathname);
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -92,7 +102,12 @@ export default function App() {
   return (
     <div className="relative min-h-screen bg-[#0A0507] text-white selection:bg-[#7A1926] selection:text-white overflow-x-hidden font-sans">
       {currentPage === 'blog' ? (
-        <BlogPage onBack={handleBackHome} onSelectMedia={setSelectedMedia} />
+        <BlogPage
+          activeTab={blogTab}
+          onChangeTab={handleOpenBlog}
+          onBack={handleBackHome}
+          onSelectMedia={setSelectedMedia}
+        />
       ) : (
         <>
           {/* English Navigation Header */}

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { MapPin, HeartHandshake, Sparkles, ArrowRight } from 'lucide-react';
+import { MapPin, HeartHandshake, Sparkles, ArrowRight, Sun } from 'lucide-react';
 import { playClickSound, playHoverSound } from '../utils/sound';
 
 export default function Hero({ onOpenBlog }) {
@@ -108,8 +108,8 @@ export default function Hero({ onOpenBlog }) {
           </h1>
 
           <p className="hero-reveal text-sm sm:text-lg text-[#4A2028] font-hindi leading-relaxed max-w-xl mb-5 sm:mb-6 font-medium px-1 sm:px-0">
-            शीश के दानी, कलियुग के अवतारी श्री श्याम बाबा के पावन चरणों में कोटि-कोटि नमन।
-            भक्ति, सेवा, निशान यात्रा और बाबा के दिव्य दर्शन का पावन संगम।
+            शीश के दानी, कलियुग के अवतारी श्री श्याम बाबा एवं उनके अनन्य भक्त पंडित जी के पावन चरणों में कोटि-कोटि नमन।
+            भक्ति, सेवा, रविवारीय दर्शन और निशान यात्रा का पावन संगम।
           </p>
 
           {/* Address Pill */}
@@ -119,7 +119,7 @@ export default function Hero({ onOpenBlog }) {
           </div>
 
           {/* Action Buttons */}
-          <div className="hero-reveal w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3">
+          <div className="hero-reveal w-full sm:w-auto flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-3">
             <button
               onClick={() => scrollToSection('#seva')}
               onMouseEnter={playHoverSound}
@@ -132,7 +132,19 @@ export default function Hero({ onOpenBlog }) {
             <button
               onClick={() => {
                 playClickSound();
-                if (onOpenBlog) onOpenBlog();
+                if (onOpenBlog) onOpenBlog('ravivar');
+              }}
+              onMouseEnter={playHoverSound}
+              className="w-full sm:w-auto justify-center px-6 py-3.5 rounded-full bg-gradient-to-r from-[#E5A93C] to-[#C8841E] hover:from-[#F2B94B] hover:to-[#D48E24] text-[#2B080E] font-mono font-extrabold text-xs sm:text-sm tracking-wider border border-[#7A1926]/25 shadow-md inline-flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.03]"
+            >
+              <Sun size={16} />
+              <span>RAVIVAR BLOG</span>
+            </button>
+
+            <button
+              onClick={() => {
+                playClickSound();
+                if (onOpenBlog) onOpenBlog('images');
               }}
               onMouseEnter={playHoverSound}
               className="w-full sm:w-auto justify-center px-6 py-3.5 rounded-full bg-white/90 hover:bg-white text-[#2B080E] font-mono font-bold text-xs sm:text-sm tracking-wider border border-[#7A1926]/25 hover:border-[#7A1926] shadow-sm inline-flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.03]"
@@ -143,28 +155,28 @@ export default function Hero({ onOpenBlog }) {
           </div>
         </div>
 
-        {/* Right Framed Khatu Shyam Baba Darshan Portrait */}
+        {/* Right Framed Khatu Shyam Baba & Bhakt Pandit Ji Portrait */}
         <div
           className="lg:col-span-5 flex justify-center mt-2 lg:mt-0"
           style={{ perspective: '1200px' }}
         >
           <div
             ref={frameRef}
-            className="relative w-full max-w-[290px] sm:max-w-[350px] lg:max-w-[380px] aspect-[3/4] rounded-[1.75rem] sm:rounded-[2rem] p-2.5 sm:p-3 bg-gradient-to-b from-[#E5A93C] via-[#7A1926] to-[#2B080E] shadow-[0_24px_60px_rgba(74,16,24,0.35)]"
+            className="relative w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[390px] aspect-[3/4] rounded-[1.75rem] sm:rounded-[2rem] p-2.5 sm:p-3 bg-gradient-to-b from-[#E5A93C] via-[#7A1926] to-[#2B080E] shadow-[0_24px_60px_rgba(74,16,24,0.35)]"
             style={{ transformStyle: 'preserve-3d' }}
           >
             <div className="relative w-full h-full rounded-[1.55rem] overflow-hidden bg-[#1A0509] border border-[#FFD166]/40">
               <img
-                src="/assets/shyam-darshan-1.jpg"
-                alt="Shri Khatu Shyam Baba Darshan"
-                className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-700"
+                src="/assets/ravivar-baba-panditji.jpg"
+                alt="Shri Khatu Shyam Baba with Bhakt Pandit Ji"
+                className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1A0407]/90 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-4 left-4 right-4 bg-[#140306]/85 backdrop-blur-md border border-[#E5A93C]/40 rounded-2xl px-4 py-3 text-center">
-                <span className="block text-xs sm:text-sm font-display font-extrabold tracking-wider text-[#FFD166]">
-                  JAI SHRI KHATU SHYAM BABA
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1A0407]/95 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute bottom-3.5 left-3.5 right-3.5 bg-[#140306]/85 backdrop-blur-md border border-[#E5A93C]/40 rounded-2xl px-3.5 py-2.5 text-center">
+                <span className="block text-[11px] sm:text-xs font-display font-extrabold tracking-wider text-[#FFD166] uppercase">
+                  BABA SHYAM &amp; BHAKT PANDIT JI
                 </span>
-                <span className="block text-[11px] font-mono text-neutral-200 mt-0.5">
+                <span className="block text-[10px] sm:text-[11px] font-mono text-neutral-200 mt-0.5">
                   Botanical Garden, Howrah - 711103
                 </span>
               </div>

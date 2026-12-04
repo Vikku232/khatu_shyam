@@ -359,7 +359,18 @@ export default function ContactFooter({ onOpenBlog }) {
                 type="button"
                 onClick={() => {
                   playClickSound();
-                  if (onOpenBlog) onOpenBlog();
+                  if (onOpenBlog) onOpenBlog('ravivar');
+                }}
+                className="hover:text-[#FFD166] transition-colors cursor-pointer"
+              >
+                RAVIVAR
+              </button>
+              <span>·</span>
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSound();
+                  if (onOpenBlog) onOpenBlog('images');
                 }}
                 className="hover:text-[#FFD166] transition-colors cursor-pointer"
               >
